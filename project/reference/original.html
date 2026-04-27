@@ -1,0 +1,1712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Kankhowa Keyboard — phonetic Assamese (অসমীয়া) keyboard. Type romanized characters, get Assamese. Beta testing." />
+  <meta name="author" content="Debashis" />
+  <meta name="keywords" content="Assamese keyboard, অসমীয়া, phonetic keyboard, Kankhowa, Bengali script, Assamese typing, Axomiya" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Kankhowa Keyboard — Assamese Keyboard (beta)" />
+  <meta property="og:description" content="Phonetic Assamese (অসমীয়া) keyboard for Mac and Windows. Type romanized characters, get Assamese. Currently in beta testing." />
+  <meta property="og:site_name" content="Kankhowa Keyboard" />
+  <meta property="og:locale" content="en_IN" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:creator" content="@heydebashis" />
+  <meta name="twitter:title" content="Kankhowa Keyboard — Assamese Keyboard (beta)" />
+  <meta name="twitter:description" content="Phonetic Assamese (অসমীয়া) keyboard. Type romanized, get Assamese." />
+
+  <!-- Favicon — inline SVG, dark pill with ক -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23050505'/><stop offset='1' stop-color='%231a1a1a'/></linearGradient></defs><rect width='64' height='64' rx='14' fill='url(%23g)' stroke='%23333' stroke-width='1.5'/><text x='32' y='47' text-anchor='middle' font-family='Noto Sans Bengali, serif' font-size='40' font-weight='600' fill='%23fafafa'>ক</text><circle cx='50' cy='14' r='4' fill='%2350e3c2'/></svg>" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23000'/><text x='90' y='132' text-anchor='middle' font-family='Noto Sans Bengali, serif' font-size='112' font-weight='600' fill='%23fafafa'>ক</text></svg>" />
+
+  <title>Kankhowa Keyboard — Assamese Keyboard (beta)</title>
+  <style>
+    /* ─── Vercel design language ─── */
+    :root {
+      --bg: #000;
+      --panel: #0a0a0a;
+      --panel-2: #111;
+      --border: #262626;
+      --border-strong: #3d3d3d;
+      --fg: #fafafa;
+      --fg-dim: #a1a1a1;
+      --fg-muted: #666;
+      --accent: #fafafa;
+      --good: #50e3c2;
+      --bad:  #ff4d4d;
+      --warn: #f5a623;
+      --invert-bg: #fafafa;
+      --invert-fg: #000;
+      --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+      --sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+      --asm: 'Noto Sans Bengali', 'Hind Siliguri', 'Lohit Bengali', 'Bangla Sangam MN', sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--fg);
+      font-family: var(--sans);
+      font-size: 14px; line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+
+    /* ─── Two-column layout ─── */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 20px;
+      align-items: start;
+    }
+    .layout .col-left { min-width: 0; }
+    .layout .col-right {
+      position: sticky;
+      top: 20px;
+      max-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+    }
+    .layout .col-right > details.panel {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 0;
+    }
+    .layout .col-right > details.panel[open] .panel-body {
+      overflow-y: auto;
+      flex: 1;
+    }
+    .layout .col-right .hist-list { max-height: none; }
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .layout .col-right { position: static; max-height: none; }
+    }
+
+    /* ─── Footer / credit ─── */
+    footer.credit {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--fg-muted);
+      display: flex; justify-content: space-between; gap: 16px;
+      flex-wrap: wrap;
+    }
+    footer.credit a {
+      color: var(--fg-dim);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--border-strong);
+      padding-bottom: 1px;
+      transition: color 0.12s, border-color 0.12s;
+    }
+    footer.credit a:hover { color: var(--fg); border-color: var(--fg-dim); }
+    footer.credit .made {
+      font-family: var(--mono); font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+    footer.credit .made .name { color: var(--fg-dim); }
+
+    header {
+      margin-bottom: 18px;
+      display: flex; align-items: flex-start;
+      justify-content: space-between; gap: 20px;
+    }
+    header .brand h1 {
+      font-size: 20px; font-weight: 600; margin: 0;
+      letter-spacing: -0.02em;
+    }
+    header .brand h1 .asm { font-family: var(--asm); margin-left: 6px; color: var(--fg-dim); font-weight: 400; }
+    header .brand p { color: var(--fg-dim); margin: 4px 0 0; font-size: 12px; max-width: 560px; }
+    header .pill {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--fg-dim);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 11px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--fg-muted);
+      margin: 0 0 14px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .panel-title .sub {
+      color: var(--fg-muted);
+      text-transform: none; letter-spacing: 0;
+      font-family: var(--mono); font-weight: 400; font-size: 11px;
+    }
+
+    /* ─── Display ─── */
+    .display {
+      width: 100%;
+      min-height: 80px;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 18px;
+      color: var(--fg);
+      font-family: var(--asm);
+      font-size: 26px;
+      line-height: 1.4;
+      outline: none;
+      resize: vertical;
+      caret-color: var(--accent);
+    }
+    .display:focus { border-color: var(--border-strong); }
+    .display::placeholder { color: #2a2a2a; font-family: var(--asm); }
+
+    .meta-bar {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 10px; font-size: 12px;
+    }
+    .raw {
+      flex: 1;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 7px 12px;
+      color: var(--fg-dim);
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .raw .label {
+      color: var(--fg-muted);
+      margin-right: 8px;
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .stats {
+      font-family: var(--mono); font-size: 11px;
+      color: var(--fg-muted); white-space: nowrap;
+    }
+    button.btn {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border-strong);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer;
+      transition: all 0.12s;
+      white-space: nowrap;
+    }
+    button.btn:hover { background: var(--panel-2); border-color: #555; }
+    button.btn.primary {
+      background: var(--invert-bg); color: var(--invert-fg);
+      border-color: var(--invert-bg); font-weight: 500;
+    }
+    button.btn.primary:hover { background: #ddd; border-color: #ddd; }
+    button.btn.success { background: var(--good); color: #000; border-color: var(--good); font-weight: 500; }
+
+    /* ─── Visual keyboard ─── */
+    .kb {
+      display: flex; flex-direction: column;
+      gap: 6px; align-items: center;
+      padding: 8px 0 4px;
+    }
+    .kb-row { display: flex; gap: 6px; }
+    .key {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: #0a0a0a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 56px; height: 60px;
+      padding: 6px 4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.07s ease, background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.18s ease;
+      font-family: var(--mono);
+      position: relative;
+    }
+    .key:hover {
+      background: #141414;
+      border-color: var(--border-strong);
+    }
+    /* ─── Press feedback with subtle glow ─── */
+    .key.flash, .key:active {
+      background: var(--invert-bg);
+      border-color: var(--invert-bg);
+      transform: scale(0.94);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.6),
+        0 0 14px 2px rgba(255,255,255,0.32),
+        0 0 28px 4px rgba(255,255,255,0.14);
+    }
+    .key.flash .latin, .key.flash .asm,
+    .key:active .latin, .key:active .asm {
+      color: var(--invert-fg) !important;
+    }
+    .key .latin {
+      font-size: 13px; font-weight: 500;
+      color: var(--fg); line-height: 1;
+    }
+    .key .asm {
+      font-family: var(--asm);
+      font-size: 17px;
+      color: var(--fg-muted);
+      margin-top: 4px; line-height: 1;
+      min-height: 18px;
+    }
+    /* Disabled keys (no Assamese mapping at all — like q) */
+    .key.disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .key.wide  { width: 88px; }
+    .key.xwide { width: 220px; }
+    .key.mod {
+      background: #0a0a0a;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .key.mod .latin { font-size: 11px; color: var(--fg-dim); }
+    .key.mod.active {
+      background: var(--invert-bg);
+      border-color: var(--invert-bg);
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.6),
+        0 0 14px 2px rgba(255,255,255,0.28);
+    }
+    .key.mod.active .latin { color: var(--invert-fg); }
+
+    /* ─── Reference grid ─── */
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 4px 18px;
+      font-size: 13px;
+    }
+    .ref-grid .row {
+      display: flex; gap: 8px; padding: 5px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .ref-grid .key-text {
+      font-family: var(--mono); color: var(--fg-dim); width: 60px;
+    }
+    .ref-grid .val {
+      font-family: var(--asm); font-size: 17px; color: var(--fg);
+    }
+
+    /* ─── Tests table ─── */
+    table.gauntlet {
+      width: 100%; border-collapse: collapse; font-size: 13px;
+    }
+    table.gauntlet th, table.gauntlet td {
+      text-align: left; padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.gauntlet th {
+      font-size: 10px; color: var(--fg-muted);
+      text-transform: uppercase; letter-spacing: 0.06em; font-weight: 500;
+    }
+    table.gauntlet td.input { font-family: var(--mono); color: var(--fg-dim); white-space: nowrap; }
+    table.gauntlet td.expected { font-family: var(--asm); font-size: 18px; color: var(--fg); }
+    table.gauntlet td.actual   { font-family: var(--asm); font-size: 18px; }
+    table.gauntlet td.actual.fail { color: var(--bad); }
+    table.gauntlet td.gloss { color: var(--fg-muted); font-size: 12px; }
+    table.gauntlet td.status { width: 32px; text-align: center; font-family: var(--mono); font-size: 12px; }
+    table.gauntlet tr.pass td.status { color: var(--good); }
+    table.gauntlet tr.fail td.status { color: var(--bad); }
+    table.gauntlet td.try { width: 56px; text-align: right; }
+    table.gauntlet td.try button {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--fg-dim);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    table.gauntlet td.try button:hover { background: var(--panel-2); color: var(--fg); }
+
+    .test-cat {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: #060606;
+    }
+    .test-cat summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+      font-size: 13px; color: var(--fg); font-weight: 500;
+    }
+    .test-cat summary::before {
+      content: '▸'; color: var(--fg-muted);
+      transition: transform 0.15s; display: inline-block;
+      width: 12px; font-size: 10px;
+    }
+    .test-cat[open] summary::before { transform: rotate(90deg); }
+    .test-cat .cat-meta {
+      margin-left: auto;
+      font-family: var(--mono); font-size: 11px; color: var(--fg-dim);
+    }
+    .test-cat .cat-body { padding: 0 16px 14px; }
+
+    .badge {
+      padding: 3px 10px; border-radius: 999px;
+      font-size: 10px; font-weight: 600;
+      font-family: var(--mono); letter-spacing: 0.04em;
+    }
+    .badge.good { background: rgba(80, 227, 194, 0.12); color: var(--good); border: 1px solid rgba(80, 227, 194, 0.3); }
+    .badge.bad  { background: rgba(255, 77, 77, 0.12); color: var(--bad);  border: 1px solid rgba(255, 77, 77, 0.3); }
+    .badge.dim  { background: var(--panel-2); color: var(--fg-muted); border: 1px solid var(--border); }
+
+    .summary-bar {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 16px; flex-wrap: wrap;
+    }
+
+    code {
+      font-family: var(--mono); font-size: 12px;
+      background: var(--panel-2); padding: 1px 5px; border-radius: 3px;
+      color: var(--fg-dim);
+    }
+    .hint {
+      font-size: 12px; color: var(--fg-muted);
+      margin-bottom: 12px;
+    }
+    .hint kbd {
+      background: var(--panel-2); padding: 1px 6px;
+      border-radius: 4px; font-family: var(--mono);
+      font-size: 11px; color: var(--fg);
+      border: 1px solid var(--border);
+    }
+
+    /* ─── Collapsible panel ─── */
+    details.panel { padding: 0; }
+    details.panel > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px 20px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      font-size: 11px; font-weight: 500;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--fg-muted);
+    }
+    details.panel > summary::-webkit-details-marker { display: none; }
+    details.panel > summary::before {
+      content: '▸'; color: var(--fg-muted);
+      transition: transform 0.15s; display: inline-block;
+      width: 10px; font-size: 10px;
+    }
+    details.panel[open] > summary::before { transform: rotate(90deg); }
+    details.panel > summary .sub {
+      color: var(--fg-muted);
+      text-transform: none; letter-spacing: 0;
+      font-family: var(--mono); font-weight: 400; font-size: 11px;
+    }
+    details.panel > .panel-body { padding: 0 20px 20px; }
+
+    /* ─── History panel ─── */
+    .hist-empty {
+      color: var(--fg-muted); font-size: 12px;
+      padding: 14px 4px; font-style: italic;
+    }
+    .hist-actions {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .hist-list {
+      display: flex; flex-direction: column; gap: 6px;
+      max-height: 460px; overflow-y: auto;
+      padding-right: 4px;
+    }
+    .hist-entry {
+      background: #060606;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .hist-entry:hover { border-color: var(--border-strong); }
+    .hist-entry .hist-head {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      font-family: var(--mono); font-size: 11px; color: var(--fg-muted);
+    }
+    .hist-entry .hist-head .ts { color: var(--fg-dim); }
+    .hist-entry .hist-head .chars { color: var(--fg-muted); }
+    .hist-entry .hist-head .row-actions { margin-left: auto; display: flex; gap: 6px; }
+    .hist-entry .hist-head .row-actions button {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--fg-dim);
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      cursor: pointer;
+    }
+    .hist-entry .hist-head .row-actions button:hover { background: var(--panel-2); color: var(--fg); }
+    .hist-entry .hist-head .row-actions button.danger:hover { color: var(--bad); border-color: var(--bad); }
+    .hist-entry .hist-out {
+      font-family: var(--asm);
+      font-size: 18px; line-height: 1.45;
+      color: var(--fg);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .hist-entry .hist-raw {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* ─── Toast ─── */
+    .toast {
+      position: fixed;
+      bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--invert-bg); color: var(--invert-fg);
+      padding: 10px 18px;
+      border-radius: 6px;
+      font-size: 13px; font-weight: 500;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+      opacity: 0; pointer-events: none;
+      transition: all 0.18s ease;
+      z-index: 1100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── Bug report ─── */
+    .bug-trigger {
+      position: fixed; bottom: 20px; right: 20px;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      color: var(--fg);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-family: var(--sans);
+      cursor: pointer; z-index: 50;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .bug-trigger:hover { background: var(--panel-2); border-color: #555; }
+    .bug-trigger svg { width: 14px; height: 14px; }
+
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      display: none;
+    }
+    .modal-bg.open { display: block; }
+    .modal-content {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 24px;
+      max-width: 580px;
+      width: calc(100% - 32px);
+      max-height: 90vh;
+      overflow-y: auto;
+      z-index: 1001;
+      display: none;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+    }
+    .modal-content.open { display: block; }
+    .modal-content h3 {
+      margin: 0 0 6px;
+      font-size: 17px; font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .modal-content > p {
+      color: var(--fg-dim);
+      margin: 0 0 18px; font-size: 13px;
+    }
+    .modal-content label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--fg-muted);
+      margin: 12px 0 6px;
+    }
+    .modal-content textarea, .modal-content input[type="email"] {
+      width: 100%;
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      color: var(--fg);
+      font-family: var(--sans);
+      font-size: 13px;
+      outline: none;
+    }
+    .modal-content textarea {
+      min-height: 90px; resize: vertical;
+      font-family: var(--mono); font-size: 12px;
+    }
+    .modal-content textarea:focus,
+    .modal-content input[type="email"]:focus {
+      border-color: var(--border-strong);
+    }
+    .screenshot-preview {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+      background: #000;
+      min-height: 90px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--fg-muted); font-size: 12px;
+    }
+    .screenshot-preview img { max-width: 100%; display: block; border-radius: 4px; }
+    .modal-actions {
+      display: flex; gap: 8px; justify-content: flex-end;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .modal-context {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--mono); font-size: 11px;
+      color: var(--fg-dim); margin-top: 6px;
+      word-break: break-all;
+    }
+
+    @media (max-width: 720px) {
+      body { padding: 24px 14px 100px; }
+      header { flex-direction: column; gap: 10px; }
+      .key { width: 36px; height: 46px; }
+      .key .latin { font-size: 11px; }
+      .key .asm { font-size: 13px; min-height: 14px; }
+      .key.wide { width: 56px; }
+      .key.xwide { width: 130px; }
+      .display { font-size: 22px; min-height: 80px; }
+      .bug-trigger { bottom: 12px; right: 12px; padding: 8px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Kankhowa Keyboard <span class="asm">কঁখোৱা</span></h1>
+      <p>Assamese Keyboard — phonetic input for অসমীয়া. Type romanized or click the keys; Assamese appears live.</p>
+    </div>
+    <div class="pill">beta testing</div>
+  </header>
+
+  <div class="layout">
+    <div class="col-left">
+      <!-- ──────────────────────── Display ──────────────────────── -->
+      <section class="panel">
+        <div class="panel-title">Output</div>
+        <textarea class="display" id="display" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Click here, then type or press the keys below…"></textarea>
+        <div class="meta-bar">
+          <div class="raw"><span class="label">raw</span><span id="rawOut">·</span></div>
+          <span class="stats" id="stats">0 → 0</span>
+          <button class="btn" id="copy">Copy</button>
+          <button class="btn primary" id="clear">Clear</button>
+        </div>
+      </section>
+
+      <!-- ──────────────────────── Keyboard ──────────────────────── -->
+      <section class="panel">
+        <div class="panel-title">
+          Keyboard
+          <span class="sub">click a key · physical keys flash · hold shift for capital labels</span>
+        </div>
+        <div class="kb" id="keyboard"></div>
+      </section>
+    </div>
+
+    <aside class="col-right">
+      <!-- ──────────────────────── Session history ──────────────────────── -->
+      <details class="panel" id="historyPanel" open>
+        <summary>
+          History
+          <span class="sub" id="historyCount">0 entries</span>
+        </summary>
+        <div class="panel-body">
+          <div class="hint">Cleared or saved text is archived here. Export any entry — or the whole session — as <code>.txt</code>.</div>
+          <div class="hist-actions">
+            <button class="btn" id="historySaveNow">Save current</button>
+            <button class="btn" id="historyExportAll">Export (.txt)</button>
+            <button class="btn" id="historyClearAll">Clear</button>
+          </div>
+          <div id="historyList" class="hist-list"></div>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <!-- ──────────────────────── Quick reference ──────────────────────── -->
+  <section class="panel">
+    <div class="panel-title">Multichar shortcuts</div>
+    <div class="hint">
+      Type these in sequence. <kbd>Shift</kbd>+letter gets the capital variant (long vowels, retroflex consonants).
+      Insert <kbd>a</kbd> between consonants to break a conjunct (e.g. <code>ghor</code> → ঘোৰ vs <code>ghara</code> → ঘৰ).
+    </div>
+    <div class="ref-grid" id="compoundGrid"></div>
+  </section>
+
+  <!-- ──────────────────────── Tough words ──────────────────────── -->
+  <details class="panel">
+    <summary>
+      Tough words — try one
+      <span class="sub" id="toughSummaryInline"></span>
+    </summary>
+    <div class="panel-body">
+      <div class="hint">Click <strong>Try</strong> to load any word into the keyboard above.</div>
+      <div class="summary-bar" id="toughSummary"></div>
+      <table class="gauntlet">
+        <thead>
+          <tr><th>·</th><th>Type</th><th>Expected</th><th>Actual</th><th>Meaning</th><th></th></tr>
+        </thead>
+        <tbody id="toughBody"></tbody>
+      </table>
+    </div>
+  </details>
+
+  <!-- ──────────────────────── Extreme tests ──────────────────────── -->
+  <details class="panel">
+    <summary>
+      Extreme engine tests
+      <span class="sub">every vowel, consonant, conjunct, real word</span>
+    </summary>
+    <div class="panel-body">
+      <div class="summary-bar" id="extremeSummary"></div>
+      <div id="extremeCategories"></div>
+    </div>
+  </details>
+
+  <!-- ──────────────────────── Credit footer ──────────────────────── -->
+  <footer class="credit">
+    <span class="made">made by <span class="name">Debashis</span> · <a href="https://twitter.com/heydebashis" target="_blank" rel="noopener noreferrer">@heydebashis</a></span>
+    <span>Kankhowa Keyboard · beta · <span class="asm" style="font-family: var(--asm);">অসমীয়া কী-বৰ্ড</span></span>
+  </footer>
+
+  <!-- ──────────────────────── Bug report trigger ──────────────────────── -->
+  <button class="bug-trigger" id="bugTrigger">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm0-3v2M8 12v2M2 8h2M12 8h2M3.5 3.5l1.4 1.4M11.1 11.1l1.4 1.4M3.5 12.5l1.4-1.4M11.1 4.9l1.4-1.4"/></svg>
+    Report a bug
+  </button>
+
+  <!-- ──────────────────────── Bug report modal ──────────────────────── -->
+  <div class="modal-bg" id="modalBg"></div>
+  <div class="modal-content" id="modalContent" role="dialog" aria-modal="true">
+    <h3>Report a bug or send feedback</h3>
+    <p>What went wrong, or what would make this better? We'll auto-attach a screenshot and your current input for context.</p>
+
+    <label for="bugDesc">Description</label>
+    <textarea id="bugDesc" placeholder="What did you type? What did you expect? What happened instead?"></textarea>
+
+    <label for="bugEmail">Your email (optional, only if you want a reply)</label>
+    <input id="bugEmail" type="email" placeholder="you@example.com" />
+
+    <label>Auto-captured context</label>
+    <div class="modal-context" id="bugContext">capturing…</div>
+
+    <label>Screenshot</label>
+    <div class="screenshot-preview" id="screenshotPreview">capturing screenshot…</div>
+
+    <div class="modal-actions">
+      <button class="btn" id="bugCancel">Cancel</button>
+      <button class="btn" id="bugDownloadShot">Download screenshot</button>
+      <button class="btn" id="bugCopy">Copy report</button>
+      <button class="btn primary" id="bugSendEmail">Send via email</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- ════════════════════════════════════════════════════════════════════
+       INLINE ENGINE (mirror of /engine/*.js — Swift / C++ port source)
+       ════════════════════════════════════════════════════════════════════ -->
+  <script>
+  (function () {
+    'use strict';
+
+    // ─── Mappings ────────────────────────────────────────────────────────
+    const VOWEL_INDEPENDENT = {
+      'a':'অ', 'aa':'আ','A':'আ',
+      'i':'ই', 'ii':'ঈ','I':'ঈ',
+      'u':'উ', 'uu':'ঊ','U':'ঊ',
+      'rri':'ঋ',
+      'e':'এ', 'E':'এ',
+      'oi':'ঐ','OI':'ঐ',
+      'o':'ও', 'O':'ও',
+      'ou':'ঔ','OU':'ঔ',
+    };
+    const VOWEL_MATRA = {
+      'a':'',  'aa':'া','A':'া',
+      'i':'ি','ii':'ী','I':'ী',
+      'u':'ু','uu':'ূ','U':'ূ',
+      'rri':'ৃ',
+      'e':'ে', 'E':'ে',
+      'oi':'ৈ','OI':'ৈ',
+      'o':'ো','O':'ো',
+      'ou':'ৌ','OU':'ৌ',
+    };
+    const CONSONANT = {
+      'k':'ক','kh':'খ','g':'গ','gh':'ঘ','Ng':'ঙ',
+      'c':'চ','ch':'ছ','j':'জ','jh':'ঝ','NG':'ঞ',
+      'T':'ট','Th':'ঠ','D':'ড','Dh':'ঢ','N':'ণ',
+      't':'ত','th':'থ','d':'দ','dh':'ধ','n':'ন',
+      'p':'প','ph':'ফ','f':'ফ',
+      'b':'ব','bh':'ভ','v':'ভ','m':'ম',
+      'y':'য','z':'য','Y':'য়',
+      'r':'ৰ',                 // ⭐ Assamese RA U+09F0
+      'l':'ল',
+      'w':'ৱ',                 // ⭐ Assamese WA U+09F1
+      'sh':'শ','Sh':'ষ','s':'স','x':'স','h':'হ',
+      'RR':'ড়','DH':'ঢ়',
+    };
+    const SPECIAL = {
+      'M':'ং','H':'ঃ','~':'ঁ','.':'্','//':'ৎ',
+    };
+    const DIGITS = {'0':'০','1':'১','2':'২','3':'৩','4':'৪','5':'৫','6':'৬','7':'৭','8':'৮','9':'৯'};
+    const PUNCT = {'|':'।','||':'॥'};
+    const ALIASES = {
+      'kkha':'kSha','kkhe':'kShe','kkhi':'kShi','kkho':'kSho','kkhu':'kShu',
+      'kkhI':'kShI','kkhU':'kShU','kkhA':'kShA',
+      'kkh':'kSh',
+      'gya':'jNGA','gye':'jNGe','gyi':'jNGi','gyo':'jNGo','gyu':'jNGu',
+      'jna':'jNGA','jne':'jNGe','jni':'jNGi','jno':'jNGo','jnu':'jNGu',
+      'gy':'jNG','jn':'jNG',
+    };
+    const WORD_OVERRIDES = {
+      'moi':'মই','Moi':'মই',
+      'xi':'সি','Xi':'সি',
+      'axom':'অসম','Axom':'অসম','oxom':'অসম',
+      'axomia':'অসমীয়া','axomiya':'অসমীয়া','asomiya':'অসমীয়া',
+      'nomoskar':'নমস্কাৰ',
+      'dhonyobad':'ধন্যবাদ',
+      'bhal':'ভাল','bhaal':'ভাল',
+    };
+    const HALANT = '্';
+    const SPLIT_MARKER = '`';
+
+    // ─── Algorithm ───────────────────────────────────────────────────────
+    const VOWEL_KEYS = Object.keys(VOWEL_INDEPENDENT);
+    const CONSONANT_KEYS = Object.keys(CONSONANT);
+    const SPECIAL_KEYS = Object.keys(SPECIAL);
+    const PUNCT_KEYS = Object.keys(PUNCT);
+    const VOWEL_SET = new Set(VOWEL_KEYS);
+    const CONSONANT_SET = new Set(CONSONANT_KEYS);
+    const SPECIAL_SET = new Set(SPECIAL_KEYS);
+    const PUNCT_SET = new Set(PUNCT_KEYS);
+    const ALL_TOKENS = [...VOWEL_KEYS, ...CONSONANT_KEYS, ...SPECIAL_KEYS, ...PUNCT_KEYS]
+      .sort((a, b) => b.length - a.length);
+    const ALIAS_KEYS = Object.keys(ALIASES).sort((a, b) => b.length - a.length);
+    const WHITESPACE_RE = /(\s+)/;
+    const TRAILING_PUNCT_RE = /[.,;:!?'"()\[\]{}]+$/;
+    const LEADING_PUNCT_RE  = /^[.,;:!?'"()\[\]{}]+/;
+
+    function transliterate(input) {
+      if (!input) return '';
+      return input.split(WHITESPACE_RE).map(p =>
+        WHITESPACE_RE.test(p) ? p : transliterateWord(p)
+      ).join('');
+    }
+    function transliterateWord(word) {
+      if (!word) return '';
+      if (WORD_OVERRIDES[word]) return WORD_OVERRIDES[word];
+      const tail = word.match(TRAILING_PUNCT_RE);
+      if (tail && tail[0] !== word) return transliterateWord(word.slice(0, -tail[0].length)) + tail[0];
+      const head = word.match(LEADING_PUNCT_RE);
+      if (head && head[0] !== word) return head[0] + transliterateWord(word.slice(head[0].length));
+      let working = word;
+      for (const a of ALIAS_KEYS) if (working.indexOf(a) !== -1) working = working.split(a).join(ALIASES[a]);
+      return assemble(tokenize(working));
+    }
+    function tokenize(input) {
+      const tokens = []; let i = 0;
+      while (i < input.length) {
+        if (input[i] === SPLIT_MARKER) { tokens.push({type:'split'}); i++; continue; }
+        let matched = null;
+        for (const tok of ALL_TOKENS) if (input.startsWith(tok, i)) { matched = tok; break; }
+        if (matched) { tokens.push({type: classify(matched), value: matched}); i += matched.length; }
+        else { tokens.push({type:'literal', value: input[i]}); i++; }
+      }
+      return tokens;
+    }
+    function classify(t) {
+      if (VOWEL_SET.has(t)) return 'vowel';
+      if (CONSONANT_SET.has(t)) return 'consonant';
+      if (SPECIAL_SET.has(t)) return 'special';
+      if (PUNCT_SET.has(t)) return 'punct';
+      return 'literal';
+    }
+    function assemble(tokens) {
+      let out = ''; let state = 'NONE';
+      for (const tok of tokens) {
+        switch (tok.type) {
+          case 'vowel':
+            out += (state === 'CON_OPEN') ? VOWEL_MATRA[tok.value] : VOWEL_INDEPENDENT[tok.value];
+            state = 'NONE'; break;
+          case 'consonant':
+            out += (state === 'CON_OPEN') ? (HALANT + CONSONANT[tok.value]) : CONSONANT[tok.value];
+            state = 'CON_OPEN'; break;
+          case 'special':
+            if (tok.value === '.') { if (state === 'CON_OPEN') out += HALANT; }
+            else out += SPECIAL[tok.value];
+            state = 'NONE'; break;
+          case 'punct': out += PUNCT[tok.value]; state = 'NONE'; break;
+          case 'split': state = 'NONE'; break;
+          case 'literal':
+            const c = tok.value;
+            if (/[0-9]/.test(c)) out += DIGITS[c];
+            else if (!/[A-Za-z]/.test(c)) out += c;
+            state = 'NONE'; break;
+        }
+      }
+      return out;
+    }
+
+    // ─── Visual keyboard layout ──────────────────────────────────────────
+    const KB_LAYOUT = [
+      [
+        {k:'1', a:'১', K:'!', A:''},{k:'2', a:'২', K:'@', A:''},
+        {k:'3', a:'৩', K:'#', A:''},{k:'4', a:'৪', K:'$', A:''},
+        {k:'5', a:'৫', K:'%', A:''},{k:'6', a:'৬', K:'^', A:''},
+        {k:'7', a:'৭', K:'&', A:''},{k:'8', a:'৮', K:'*', A:''},
+        {k:'9', a:'৯', K:'(', A:''},{k:'0', a:'০', K:')', A:''},
+      ],
+      [
+        {k:'q', a:'',  K:'Q', A:''},
+        {k:'w', a:'ৱ', K:'W', A:''},
+        {k:'e', a:'এ', K:'E', A:'এ'},
+        {k:'r', a:'ৰ', K:'R', A:''},
+        {k:'t', a:'ত', K:'T', A:'ট'},
+        {k:'y', a:'য', K:'Y', A:'য়'},
+        {k:'u', a:'উ', K:'U', A:'ঊ'},
+        {k:'i', a:'ই', K:'I', A:'ঈ'},
+        {k:'o', a:'ও', K:'O', A:'ও'},
+        {k:'p', a:'প', K:'P', A:''},
+      ],
+      [
+        {k:'a', a:'অ', K:'A', A:'আ'},
+        {k:'s', a:'স', K:'S', A:''},
+        {k:'d', a:'দ', K:'D', A:'ড'},
+        {k:'f', a:'ফ', K:'F', A:''},
+        {k:'g', a:'গ', K:'G', A:''},
+        {k:'h', a:'হ', K:'H', A:'ঃ'},
+        {k:'j', a:'জ', K:'J', A:''},
+        {k:'k', a:'ক', K:'K', A:''},
+        {k:'l', a:'ল', K:'L', A:''},
+      ],
+      [
+        {k:'z', a:'য', K:'Z', A:''},
+        {k:'x', a:'স', K:'X', A:''},
+        {k:'c', a:'চ', K:'C', A:''},
+        {k:'v', a:'ভ', K:'V', A:''},
+        {k:'b', a:'ব', K:'B', A:''},
+        {k:'n', a:'ন', K:'N', A:'ণ'},
+        {k:'m', a:'ম', K:'M', A:'ং'},
+      ],
+      [
+        {k:'~', a:'ঁ', K:'~', A:'ঁ'},
+        {k:'.', a:'্', K:'.', A:'্'},
+        {k:'`', a:'⌫', K:'`', A:'⌫'},
+        {k:'|', a:'।', K:'|', A:'॥'},
+        {k:'/', a:'',  K:'/', A:'ৎ'},
+        {k:' ', a:'', K:' ', A:'', wide:'xwide', label:'space'},
+        {k:'__BACKSPACE__', label:'⌫', wide:'wide'},
+        {k:'__SHIFT__', label:'shift', wide:'wide'},
+      ],
+    ];
+
+    // ─── Char filtering: which letters can produce Assamese? ─────────────
+    // USED_CAPS = capital letters that appear inside any token (Sh, Th, NG, etc.)
+    // → must be allowed through verbatim because they're essential building blocks.
+    const USED_CAPS = new Set();
+    [...VOWEL_KEYS, ...CONSONANT_KEYS, ...SPECIAL_KEYS, ...PUNCT_KEYS, ...Object.values(ALIASES)].forEach(tok => {
+      for (const ch of tok) if (/[A-Z]/.test(ch)) USED_CAPS.add(ch);
+    });
+    // Lowercase letters that have a single-char mapping (or are part of multichar tokens).
+    const USED_LOWER = new Set();
+    [...VOWEL_KEYS, ...CONSONANT_KEYS, ...SPECIAL_KEYS, ...PUNCT_KEYS, ...Object.values(ALIASES)].forEach(tok => {
+      for (const ch of tok) if (/[a-z]/.test(ch)) USED_LOWER.add(ch);
+    });
+
+    /**
+     * Pure-Assamese input filter.
+     * Returns the character to actually type, or null to block.
+     *   - Assigned alpha char → return as-is.
+     *   - Unassigned uppercase but lowercase IS assigned → return lowercase (caps-lock fallback).
+     *   - Unassigned and no fallback → null (block, don't type English).
+     *   - Non-alpha (digits, ~, ., /, |, `, space, common punctuation) → return as-is.
+     */
+    function resolveChar(ch) {
+      if (/[A-Z]/.test(ch)) {
+        if (USED_CAPS.has(ch)) return ch;
+        const lower = ch.toLowerCase();
+        if (USED_LOWER.has(lower)) return lower;
+        return null;
+      }
+      if (/[a-z]/.test(ch)) {
+        return USED_LOWER.has(ch) ? ch : null;
+      }
+      // Non-alpha — digits, special chars, punctuation, whitespace.
+      return ch;
+    }
+
+    // ─── Build keyboard DOM ──────────────────────────────────────────────
+    const $kb = document.getElementById('keyboard');
+    const keyEls = {};
+
+    function isAssigned(spec) {
+      // Mod keys & space always assigned.
+      if (spec.k === '__BACKSPACE__' || spec.k === '__SHIFT__' || spec.k === ' ') return true;
+      // Has Assamese sub on lowercase OR uppercase.
+      if (spec.a || spec.A) return true;
+      // Special chars (digits, ~, ., |, /, `) — allow.
+      if (!/[a-zA-Z]/.test(spec.k)) return true;
+      return false;
+    }
+
+    KB_LAYOUT.forEach(row => {
+      const $row = document.createElement('div');
+      $row.className = 'kb-row';
+      row.forEach(spec => {
+        const $key = document.createElement('div');
+        $key.className = 'key';
+        if (spec.wide) $key.classList.add(spec.wide);
+        if (!isAssigned(spec)) $key.classList.add('disabled');
+
+        if (spec.k === '__BACKSPACE__') {
+          $key.classList.add('mod');
+          $key.dataset.special = 'backspace';
+          $key.innerHTML = `<span class="latin">${spec.label}</span>`;
+          keyEls['__BACKSPACE__'] = $key;
+        } else if (spec.k === '__SHIFT__') {
+          $key.classList.add('mod');
+          $key.dataset.special = 'shift';
+          $key.innerHTML = `<span class="latin">${spec.label}</span>`;
+          keyEls['__SHIFT__'] = $key;
+        } else {
+          $key.dataset.k = spec.k;
+          $key.dataset.K = spec.K;
+          if (spec.k === ' ') {
+            $key.innerHTML = `<span class="latin">${spec.label}</span>`;
+          } else {
+            $key.innerHTML = `
+              <span class="latin">${escapeHTML(spec.k)}</span>
+              <span class="asm">${escapeHTML(spec.a) || '·'}</span>
+            `;
+          }
+          keyEls[spec.k] = $key;
+          if (spec.K !== spec.k) keyEls[spec.K] = $key;
+        }
+        $row.appendChild($key);
+      });
+      $kb.appendChild($row);
+    });
+
+    // ─── Shift state (physical held + virtual sticky) ────────────────────
+    let shiftHeld = false;
+    let shiftSticky = false;
+    function effectiveShift() { return shiftHeld || shiftSticky; }
+
+    function refreshKeys() {
+      const shift = effectiveShift();
+      $kb.querySelectorAll('.key:not(.mod)').forEach($k => {
+        const k = $k.dataset.k;
+        if (!k || k === ' ') return;
+        const row = KB_LAYOUT.flat().find(s => s.k === k);
+        if (!row) return;
+        const top = shift ? row.K : row.k;
+        const sub = shift ? row.A : row.a;
+        $k.innerHTML = `
+          <span class="latin">${escapeHTML(top)}</span>
+          <span class="asm">${escapeHTML(sub) || '·'}</span>
+        `;
+      });
+      const $shift = keyEls['__SHIFT__'];
+      if ($shift) $shift.classList.toggle('active', shift);
+    }
+
+    function flash($k) {
+      if (!$k) return;
+      $k.classList.add('flash');
+      setTimeout(() => $k.classList.remove('flash'), 160);
+    }
+    function flashByChar(c) { flash(keyEls[c]); }
+
+    // ─── Click / touch on virtual keyboard ───────────────────────────────
+    $kb.addEventListener('pointerdown', (e) => {
+      const $k = e.target.closest('.key');
+      if (!$k) return;
+      e.preventDefault();
+      if ($k.classList.contains('disabled')) return;
+
+      const sp = $k.dataset.special;
+      if (sp === 'shift') { shiftSticky = !shiftSticky; refreshKeys(); return; }
+      if (sp === 'backspace') { backspace(); flash($k); return; }
+
+      const ch = effectiveShift() ? $k.dataset.K : $k.dataset.k;
+      if (ch === undefined) return;
+      const resolved = resolveChar(ch);
+      if (resolved == null) return; // shouldn't reach (disabled keys gated above)
+      typeChar(resolved);
+      flash($k);
+      if (shiftSticky) { shiftSticky = false; refreshKeys(); }
+    });
+
+    // ─── Display + raw buffer ────────────────────────────────────────────
+    const $display = document.getElementById('display');
+    const $raw = document.getElementById('rawOut');
+    const $stats = document.getElementById('stats');
+    let raw = '';
+
+    function render() {
+      const out = transliterate(raw);
+      $display.value = out;
+      $display.setSelectionRange(out.length, out.length);
+      $raw.textContent = raw || '·';
+      $stats.textContent = `${raw.length} → ${out.length}`;
+    }
+    function typeChar(c) { raw += c; render(); }
+    function backspace() { raw = raw.slice(0, -1); render(); }
+
+    $display.addEventListener('keydown', (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key;
+      if (k === 'Shift') return; // doc-level handler manages visual
+      if (k === 'Backspace') { backspace(); flashByChar('__BACKSPACE__'); e.preventDefault(); return; }
+      if (k === 'Enter')     { raw += '\n'; render(); e.preventDefault(); return; }
+      if (k === 'Tab')       { raw += '\t'; render(); e.preventDefault(); return; }
+      if (k.length === 1) {
+        const resolved = resolveChar(k);
+        if (resolved == null) {
+          e.preventDefault(); // block English-only key (q/Q etc.)
+          return;
+        }
+        typeChar(resolved);
+        flashByChar(k);
+        e.preventDefault();
+      }
+    });
+
+    $display.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      raw += text; render();
+    });
+    $display.addEventListener('cut', () => { setTimeout(() => { raw = ''; render(); }, 0); });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Shift' && !shiftHeld) { shiftHeld = true; refreshKeys(); }
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'Shift') { shiftHeld = false; refreshKeys(); }
+    });
+    window.addEventListener('blur', () => { if (shiftHeld) { shiftHeld = false; refreshKeys(); } });
+
+    // ─── Copy with execCommand fallback ──────────────────────────────────
+    const $copy = document.getElementById('copy');
+    $copy.addEventListener('click', async () => {
+      const text = $display.value;
+      if (!text) { showToast('Nothing to copy'); return; }
+      const ok = await copyText(text);
+      $copy.textContent = ok ? 'Copied' : 'Copy failed';
+      $copy.classList.toggle('success', ok);
+      showToast(ok ? `Copied ${text.length} chars` : 'Copy failed — select text manually');
+      setTimeout(() => { $copy.textContent = 'Copy'; $copy.classList.remove('success'); }, 1400);
+    });
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.cssText = 'position:fixed;top:-1000px;left:0';
+        ta.setAttribute('readonly', '');
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) { return false; }
+    }
+    document.getElementById('clear').addEventListener('click', () => {
+      saveToHistory();
+      raw = ''; render(); $display.focus();
+    });
+
+    // ─── Session history ────────────────────────────────────────────────
+    const HISTORY_KEY = 'asm_keyboard_history_v1';
+    const HISTORY_MAX = 100;
+    const SESSION_ID = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+    function loadHistory() {
+      try {
+        const s = localStorage.getItem(HISTORY_KEY);
+        if (!s) return [];
+        const v = JSON.parse(s);
+        return Array.isArray(v) ? v : [];
+      } catch (_) { return []; }
+    }
+    function persistHistory(list) {
+      try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX))); }
+      catch (_) { /* quota exceeded — ignore */ }
+    }
+    let history = loadHistory();
+
+    function saveToHistory() {
+      const out = $display.value;
+      if (!out || !out.trim()) return false;
+      const entry = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        session: SESSION_ID,
+        ts: Date.now(),
+        raw: raw,
+        output: out,
+      };
+      history = [entry, ...history].slice(0, HISTORY_MAX);
+      persistHistory(history);
+      renderHistory();
+      return true;
+    }
+
+    function formatTs(ms) {
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, '0');
+      const same = new Date();
+      const sameDay = d.toDateString() === same.toDateString();
+      const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      if (sameDay) return `Today ${time}`;
+      return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${time}`;
+    }
+
+    function renderHistory() {
+      const $list = document.getElementById('historyList');
+      const $count = document.getElementById('historyCount');
+      $count.textContent = `${history.length} ${history.length === 1 ? 'entry' : 'entries'}`;
+      if (!history.length) {
+        $list.innerHTML = '<div class="hist-empty">No history yet. Clear or save the output above to start archiving.</div>';
+        return;
+      }
+      $list.innerHTML = history.map(e => `
+        <div class="hist-entry" data-id="${escapeHTML(e.id)}">
+          <div class="hist-head">
+            <span class="ts">${escapeHTML(formatTs(e.ts))}</span>
+            <span class="chars">${e.output.length} chars${e.session === SESSION_ID ? ' · this session' : ''}</span>
+            <span class="row-actions">
+              <button data-act="restore">Restore</button>
+              <button data-act="copy">Copy</button>
+              <button data-act="export">.txt</button>
+              <button data-act="delete" class="danger">Delete</button>
+            </span>
+          </div>
+          <div class="hist-out">${escapeHTML(e.output)}</div>
+          <div class="hist-raw">raw: ${escapeHTML(e.raw || '·')}</div>
+        </div>
+      `).join('');
+    }
+
+    function downloadText(filename, text) {
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 200);
+    }
+
+    function entryToTxt(e) {
+      return [
+        `# Kankhowa Keyboard — history entry`,
+        `# ${new Date(e.ts).toISOString()}`,
+        `# raw: ${e.raw}`,
+        '',
+        e.output,
+        '',
+      ].join('\n');
+    }
+
+    function tsSlug(ms) {
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+    }
+
+    document.getElementById('historyList').addEventListener('click', (e) => {
+      const $btn = e.target.closest('button[data-act]');
+      if (!$btn) return;
+      const $entry = $btn.closest('.hist-entry');
+      const id = $entry && $entry.dataset.id;
+      const entry = history.find(x => x.id === id);
+      if (!entry) return;
+      const act = $btn.dataset.act;
+      if (act === 'restore') {
+        saveToHistory();
+        raw = entry.raw || '';
+        render();
+        $display.focus();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('Restored to editor');
+      } else if (act === 'copy') {
+        copyText(entry.output).then(ok => showToast(ok ? 'Copied entry' : 'Copy failed'));
+      } else if (act === 'export') {
+        downloadText(`kankhowa-${tsSlug(entry.ts)}.txt`, entryToTxt(entry));
+        showToast('Downloaded .txt');
+      } else if (act === 'delete') {
+        history = history.filter(x => x.id !== id);
+        persistHistory(history);
+        renderHistory();
+      }
+    });
+
+    document.getElementById('historySaveNow').addEventListener('click', () => {
+      const ok = saveToHistory();
+      showToast(ok ? 'Saved to history' : 'Nothing to save — type something first');
+      const $panel = document.getElementById('historyPanel');
+      if (ok && !$panel.open) $panel.open = true;
+    });
+
+    document.getElementById('historyExportAll').addEventListener('click', () => {
+      const sessionEntries = history.filter(e => e.session === SESSION_ID);
+      const pool = sessionEntries.length ? sessionEntries : history;
+      if (!pool.length && !$display.value.trim()) {
+        showToast('Nothing to export yet');
+        return;
+      }
+      const parts = [];
+      parts.push(`# Kankhowa Keyboard — session export`);
+      parts.push(`# generated ${new Date().toISOString()}`);
+      parts.push(`# ${pool.length} archived entr${pool.length === 1 ? 'y' : 'ies'}` + ($display.value.trim() ? ' + current draft' : ''));
+      parts.push('');
+      if ($display.value.trim()) {
+        parts.push(`--- draft (in editor) ---`);
+        parts.push($display.value);
+        parts.push('');
+      }
+      pool.forEach((e, i) => {
+        parts.push(`--- ${i + 1}. ${new Date(e.ts).toISOString()} ---`);
+        parts.push(`raw: ${e.raw}`);
+        parts.push(e.output);
+        parts.push('');
+      });
+      downloadText(`kankhowa-session-${tsSlug(Date.now())}.txt`, parts.join('\n'));
+      showToast('Session exported');
+    });
+
+    document.getElementById('historyClearAll').addEventListener('click', () => {
+      if (!history.length) { showToast('History already empty'); return; }
+      if (!confirm(`Delete all ${history.length} history entries? This cannot be undone.`)) return;
+      history = [];
+      persistHistory(history);
+      renderHistory();
+      showToast('History cleared');
+    });
+
+    renderHistory();
+
+    // ─── Toast ───────────────────────────────────────────────────────────
+    const $toast = document.getElementById('toast');
+    let toastTimer = null;
+    function showToast(msg) {
+      $toast.textContent = msg;
+      $toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $toast.classList.remove('show'), 1700);
+    }
+
+    // ─── Quick reference ─────────────────────────────────────────────────
+    const COMPOUND_REF = {
+      'aa / A':'আ', 'ii / I':'ঈ', 'uu / U':'ঊ', 'oi':'ঐ', 'ou':'ঔ', 'rri':'ঋ',
+      'kh':'খ', 'gh':'ঘ', 'ch':'ছ', 'jh':'ঝ',
+      'Th':'ঠ', 'Dh':'ঢ', 'th':'থ', 'dh':'ধ',
+      'ph':'ফ', 'bh':'ভ',
+      'sh':'শ', 'Sh':'ষ', 'Ng':'ঙ', 'NG':'ঞ',
+      'RR':'ড়', 'DH':'ঢ়', 'Y':'য়',
+      'kkh / kSh':'ক্ষ', 'gy / jn':'জ্ঞ',
+      'M':'ং', 'H':'ঃ', '~':'ঁ', '.':'্ halant', '//':'ৎ',
+      '|':'। danda', '||':'॥',
+      '`':'split (no out)',
+    };
+    document.getElementById('compoundGrid').innerHTML = Object.entries(COMPOUND_REF).map(([k, v]) => `
+      <div class="row">
+        <span class="key-text">${escapeHTML(k)}</span>
+        <span class="val">${escapeHTML(v)}</span>
+      </div>
+    `).join('');
+
+    // ─── Tough words ─────────────────────────────────────────────────────
+    const TOUGH = [
+      { i: 'kkhamA',     e: 'ক্ষমা',         g: 'forgive' },
+      { i: 'shikkhA',    e: 'শিক্ষা',        g: 'education' },
+      { i: 'lakShmI',    e: 'লক্ষ্মী',       g: 'Lakshmi' },
+      { i: 'krriShN',    e: 'কৃষ্ণ',         g: 'Krishna' },
+      { i: 'bijnAn',     e: 'বিজ্ঞান',       g: 'science' },
+      { i: 'jyotirmoy',  e: 'জ্যোতিৰ্ময',    g: 'luminous' },
+      { i: 'pratyek',    e: 'প্ৰত্যেক',      g: 'every' },
+      { i: 'shraddhA',   e: 'শ্ৰদ্ধা',       g: 'devotion' },
+      { i: 'rAShTr',     e: 'ৰাষ্ট্ৰ',       g: 'nation' },
+      { i: 'kkhetrafol', e: 'ক্ষেত্ৰফল',     g: 'area' },
+      { i: 'guwAhATI',   e: 'গুৱাহাটী',     g: 'Guwahati' },
+      { i: 'shibasAgor', e: 'শিবসাগৰ',     g: 'Sivasagar' },
+      { i: 'sMskrriti',  e: 'সংস্কৃতি',     g: 'culture' },
+      { i: 'sMkhyA',     e: 'সংখ্যা',       g: 'number' },
+      { i: 'cit//kAr',   e: 'চিৎকাৰ',       g: 'shout' },
+      { i: 'cA~da',      e: 'চাঁদ',         g: 'moon' },
+      { i: 'duHkho',     e: 'দুঃখো',        g: 'sorrow' },
+      { i: 'moi',        e: 'মই',           g: '"I"' },
+      { i: 'axomiya',    e: 'অসমীয়া',      g: 'Assamese' },
+      { i: 'moi tumaak bhal pao', e: 'মই তুমাক ভাল পাও', g: 'I love you' },
+    ];
+    function runOne(input) { try { return transliterate(input); } catch (_) { return ''; } }
+    function renderTable($tbody, items) {
+      $tbody.innerHTML = items.map(t => {
+        const actual = runOne(t.i);
+        const pass = actual === t.e;
+        return `
+          <tr class="${pass ? 'pass' : 'fail'}">
+            <td class="status">${pass ? '✓' : '✗'}</td>
+            <td class="input">${escapeHTML(t.i)}</td>
+            <td class="expected">${escapeHTML(t.e)}</td>
+            <td class="actual ${pass ? '' : 'fail'}">${escapeHTML(actual)}</td>
+            <td class="gloss">${escapeHTML(t.g || '')}</td>
+            <td class="try"><button data-load="${escapeHTML(t.i)}">Try</button></td>
+          </tr>`;
+      }).join('');
+    }
+    const toughBody = document.getElementById('toughBody');
+    renderTable(toughBody, TOUGH);
+    const toughPassed = TOUGH.filter(t => runOne(t.i) === t.e).length;
+    document.getElementById('toughSummary').innerHTML = `
+      <span class="badge ${toughPassed === TOUGH.length ? 'good' : 'bad'}">${toughPassed}/${TOUGH.length} pass</span>
+    `;
+    const $toughInline = document.getElementById('toughSummaryInline');
+    if ($toughInline) $toughInline.textContent = `${toughPassed}/${TOUGH.length} pass`;
+    toughBody.addEventListener('click', (e) => {
+      const $b = e.target.closest('button[data-load]');
+      if (!$b) return;
+      raw = $b.dataset.load;
+      render();
+      $display.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ─── EXTREME tests ───────────────────────────────────────────────────
+    const CATEGORIES = [
+      { name: 'Independent vowels', sub: 'all 11 vowels typed alone', tests: [
+        ['a','অ'],['aa','আ'],['A','আ'],['i','ই'],['ii','ঈ'],['I','ঈ'],
+        ['u','উ'],['uu','ঊ'],['U','ঊ'],['rri','ঋ'],['e','এ'],['E','এ'],
+        ['oi','ঐ'],['OI','ঐ'],['o','ও'],['O','ও'],['ou','ঔ'],['OU','ঔ'],
+      ]},
+      { name: 'Vowel matras (on ক)', sub: 'consonant + every vowel sign', tests: [
+        ['ka','ক'],['kaa','কা'],['kA','কা'],
+        ['ki','কি'],['kii','কী'],['kI','কী'],
+        ['ku','কু'],['kuu','কূ'],['kU','কূ'],
+        ['krri','কৃ'],['ke','কে'],['koi','কৈ'],['ko','কো'],['kou','কৌ'],
+      ]},
+      { name: 'All consonants (35)', sub: 'every Assamese consonant standalone', tests: [
+        ['k','ক'],['kh','খ'],['g','গ'],['gh','ঘ'],['Ng','ঙ'],
+        ['c','চ'],['ch','ছ'],['j','জ'],['jh','ঝ'],['NG','ঞ'],
+        ['T','ট'],['Th','ঠ'],['D','ড'],['Dh','ঢ'],['N','ণ'],
+        ['t','ত'],['th','থ'],['d','দ'],['dh','ধ'],['n','ন'],
+        ['p','প'],['ph','ফ'],['b','ব'],['bh','ভ'],['m','ম'],
+        ['y','য'],['r','ৰ'],['l','ল'],['w','ৱ'],
+        ['sh','শ'],['Sh','ষ'],['s','স'],['h','হ'],
+        ['RR','ড়'],['DH','ঢ়'],['Y','য়'],
+      ]},
+      { name: 'Diacritics', sub: 'anusvara, visarga, chandrabindu, halant, khanda-ta', tests: [
+        ['aM','অং'],['aH','অঃ'],['cA~da','চাঁদ'],
+        ['k.','ক্'],['u//','উৎ'],['kaH','কঃ'],['kaM','কং'],
+      ]},
+      { name: '2-letter conjuncts (40+)', sub: 'consonant + halant + consonant', tests: [
+        ['kt','ক্ত'],['kr','ক্ৰ'],['kl','ক্ল'],['kb','ক্ব'],['km','ক্ম'],['ky','ক্য'],
+        ['kkh','ক্ষ'],['kSh','ক্ষ'],
+        ['gl','গ্ল'],['gr','গ্ৰ'],['gy','জ্ঞ'],['jn','জ্ঞ'],['ghr','ঘ্ৰ'],
+        ['Ngk','ঙ্ক'],['Ngg','ঙ্গ'],
+        ['cc','চ্চ'],['cch','চ্ছ'],['cy','চ্য'],
+        ['jj','জ্জ'],['jy','জ্য'],
+        ['NGc','ঞ্চ'],['NGj','ঞ্জ'],
+        ['TT','ট্ট'],['Tr','ট্ৰ'],
+        ['NT','ণ্ট'],['NTh','ণ্ঠ'],['ND','ণ্ড'],
+        ['tt','ত্ত'],['tth','ত্থ'],['tn','ত্ন'],['tm','ত্ম'],['ty','ত্য'],['tr','ত্ৰ'],['tb','ত্ব'],
+        ['ddh','দ্ধ'],['dy','দ্য'],['dr','দ্ৰ'],['dm','দ্ম'],['db','দ্ব'],
+        ['dhy','ধ্য'],['dhr','ধ্ৰ'],
+        ['nt','ন্ত'],['nth','ন্থ'],['nd','ন্দ'],['ndh','ন্ধ'],['nn','ন্ন'],['nm','ন্ম'],['ny','ন্য'],
+        ['pt','প্ত'],['pp','প্প'],['pr','প্ৰ'],['pl','প্ল'],
+        ['phr','ফ্ৰ'],['br','ব্ৰ'],['bb','ব্ব'],
+        ['bhr','ভ্ৰ'],['bhy','ভ্য'],
+        ['mp','ম্প'],['mb','ম্ব'],['mbh','ম্ভ'],['mm','ম্ম'],['my','ম্য'],['mn','ম্ন'],
+      ]},
+      { name: 'Reph clusters (ৰ + cons)', sub: 'ৰ before consonant — appears as superscript hook in rendering', tests: [
+        ['rk','ৰ্ক'],['rg','ৰ্গ'],['rt','ৰ্ত'],['rth','ৰ্থ'],
+        ['rd','ৰ্দ'],['rdh','ৰ্ধ'],['rn','ৰ্ন'],['rp','ৰ্প'],
+        ['rb','ৰ্ব'],['rm','ৰ্ম'],['ry','ৰ্য'],['rl','ৰ্ল'],
+        ['rSh','ৰ্ষ'],['rs','ৰ্স'],['rh','ৰ্হ'],['rN','ৰ্ণ'],
+      ]},
+      { name: 'Sibilant clusters', sub: 'শ ষ স h followed by stops', tests: [
+        ['shc','শ্চ'],['shn','শ্ন'],['shb','শ্ব'],['shm','শ্ম'],['shy','শ্য'],['shr','শ্ৰ'],
+        ['Shk','ষ্ক'],['ShT','ষ্ট'],['ShTh','ষ্ঠ'],['ShN','ষ্ণ'],['Shp','ষ্প'],['Shm','ষ্ম'],['Shy','ষ্য'],
+        ['sk','স্ক'],['st','স্ত'],['sth','স্থ'],['sn','স্ন'],['sp','স্প'],['sm','স্ম'],['sy','স্য'],['sb','স্ব'],
+        ['hm','হ্ম'],['hy','হ্য'],
+      ]},
+      { name: '3-letter conjuncts', sub: 'three consonants stacked', tests: [
+        ['str','স্ত্ৰ'],['kShm','ক্ষ্ম'],['kkhm','ক্ষ্ম'],
+        ['ntr','ন্ত্ৰ'],['mpr','ম্প্ৰ'],['ktr','ক্ত্ৰ'],
+        ['rty','ৰ্ত্য'],['skr','স্ক্ৰ'],['spr','স্প্ৰ'],
+      ]},
+      { name: 'Common Assamese words', sub: 'pronouns, body, food, home', tests: [
+        ['Ami','আমি'],['tumi','তুমি'],['Apuni','আপুনি'],['si','সি'],['teO~','তেওঁ'],
+        ['mAch','মাছ'],['kukur','কুকুৰ'],['birAl','বিৰাল'],
+        ['bhAt','ভাত'],['cAh','চাহ'],['pAnI','পানী'],['dUdh','দূধ'],
+        ['ghara','ঘৰ'],['koThA','কোঠা'],['duwAr','দুৱাৰ'],['khirikI','খিৰিকী'],
+        ['karim','কৰিম'],['yAm','যাম'],['khAm','খাম'],['likhib','লিখিব'],
+        ['phul','ফুল'],['gol','গোল'],['lAl','লাল'],
+      ]},
+      { name: 'Conjunct-heavy real words', sub: 'where typing rules really matter', tests: [
+        ['kkhamA','ক্ষমা'],['shikkhA','শিক্ষা'],['lakShmI','লক্ষ্মী'],
+        ['krriShN','কৃষ্ণ'],['bijnAn','বিজ্ঞান'],['udyog','উদ্যোগ'],
+        ['bidyAloY','বিদ্যালয়'],['bAkya','বাক্য'],['sAhitya','সাহিত্য'],
+        ['sMkhyA','সংখ্যা'],['sMskrriti','সংস্কৃতি'],
+        ['rAShTr','ৰাষ্ট্ৰ'],['shraddhA','শ্ৰদ্ধা'],['pratyek','প্ৰত্যেক'],
+        ['kkhetrafol','ক্ষেত্ৰফল'],['jyotirmoy','জ্যোতিৰ্ময'],
+        ['dharma','ধৰ্ম'],['karma','কৰ্ম'],['bishb','বিশ্ব'],['udAharaN','উদাহৰণ'],
+        ['cit//kAr','চিৎকাৰ'],['cA~da','চাঁদ'],['duHkho','দুঃখো'],
+      ]},
+      { name: 'Place names (Assam)', sub: 'cities, rivers, regions', tests: [
+        ['axom','অসম'],['axomiya','অসমীয়া'],
+        ['guwAhATI','গুৱাহাটী'],['yorhAT','যোৰহাট'],['shibasAgor','শিবসাগৰ'],
+        ['mAjulI','মাজুলী'],['lakhimpur','লখিম্পুৰ'],
+      ]},
+      { name: 'Numerals', sub: 'auto-converted from 0-9', tests: [
+        ['0','০'],['1','১'],['2','২'],['3','৩'],['4','৪'],['5','৫'],['6','৬'],['7','৭'],['8','৮'],['9','৯'],
+        ['2026','২০২৬'],['100','১০০'],['1947','১৯৪৭'],
+      ]},
+      { name: 'Sentences', sub: 'multi-word with punctuation', tests: [
+        ['moi axom','মই অসম'],['tumi bhal','তুমি ভাল'],
+        ['moi tumaak bhal pao','মই তুমাক ভাল পাও'],
+        ['mor nAm deb','মোৰ নাম দেব'],['tumi kene AchA','তুমি কেনে আছা'],
+        ['axom ekhan sundar rAjya','অসম এখন সুন্দৰ ৰাজ্য'],
+        ['moi|','মই।'],['moi||','মই॥'],
+      ]},
+    ];
+    const $extreme = document.getElementById('extremeCategories');
+    let totalTests = 0, totalPass = 0;
+    CATEGORIES.forEach((cat, idx) => {
+      const items = cat.tests.map(([i, e]) => ({ i, e }));
+      const passed = items.filter(t => runOne(t.i) === t.e).length;
+      totalTests += items.length; totalPass += passed;
+      const allPass = passed === items.length;
+      const $details = document.createElement('details');
+      $details.className = 'test-cat';
+      if (!allPass || idx === 0) $details.open = true;
+      $details.innerHTML = `
+        <summary>
+          ${escapeHTML(cat.name)}
+          <span class="badge ${allPass ? 'good' : 'bad'}">${passed}/${items.length}</span>
+          <span class="cat-meta">${escapeHTML(cat.sub)}</span>
+        </summary>
+        <div class="cat-body">
+          <table class="gauntlet">
+            <thead><tr><th>·</th><th>Type</th><th>Expected</th><th>Actual</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>`;
+      const $tb = $details.querySelector('tbody');
+      $tb.innerHTML = items.map(t => {
+        const actual = runOne(t.i);
+        const pass = actual === t.e;
+        return `
+          <tr class="${pass ? 'pass' : 'fail'}">
+            <td class="status">${pass ? '✓' : '✗'}</td>
+            <td class="input">${escapeHTML(t.i)}</td>
+            <td class="expected">${escapeHTML(t.e)}</td>
+            <td class="actual ${pass ? '' : 'fail'}">${escapeHTML(actual)}</td>
+            <td class="try"><button data-load="${escapeHTML(t.i)}">Try</button></td>
+          </tr>`;
+      }).join('');
+      $extreme.appendChild($details);
+    });
+    $extreme.addEventListener('click', (e) => {
+      const $b = e.target.closest('button[data-load]');
+      if (!$b) return;
+      raw = $b.dataset.load;
+      render();
+      $display.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('extremeSummary').innerHTML = `
+      <span class="badge ${totalPass === totalTests ? 'good' : 'bad'}">${totalPass}/${totalTests} pass</span>
+      <span class="badge dim">${CATEGORIES.length} categories</span>
+      ${totalTests - totalPass > 0
+        ? `<span class="badge bad">${totalTests - totalPass} fail — engine improvements needed</span>`
+        : `<span class="badge good">all green — engine ready for native port</span>`}
+    `;
+
+    // ─── Bug report modal ────────────────────────────────────────────────
+    const $modalBg = document.getElementById('modalBg');
+    const $modal = document.getElementById('modalContent');
+    const $bugTrigger = document.getElementById('bugTrigger');
+    const $bugCancel = document.getElementById('bugCancel');
+    const $bugDownloadShot = document.getElementById('bugDownloadShot');
+    const $bugCopy = document.getElementById('bugCopy');
+    const $bugSendEmail = document.getElementById('bugSendEmail');
+    const $bugDesc = document.getElementById('bugDesc');
+    const $bugEmail = document.getElementById('bugEmail');
+    const $bugContext = document.getElementById('bugContext');
+    const $shotPreview = document.getElementById('screenshotPreview');
+
+    let lastScreenshot = null; // dataURL
+
+    function openBugModal() {
+      $bugContext.textContent =
+        `raw="${raw}" · output="${$display.value}" · ` +
+        `${navigator.userAgent.split(') ')[0].split('(')[1] || 'unknown UA'} · ` +
+        `${window.innerWidth}×${window.innerHeight} · ${location.href}`;
+      $shotPreview.innerHTML = 'capturing screenshot…';
+      $modalBg.classList.add('open');
+      $modal.classList.add('open');
+      captureScreenshot();
+    }
+    function closeBugModal() {
+      $modalBg.classList.remove('open');
+      $modal.classList.remove('open');
+    }
+    $bugTrigger.addEventListener('click', openBugModal);
+    $bugCancel.addEventListener('click', closeBugModal);
+    $modalBg.addEventListener('click', closeBugModal);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && $modalBg.classList.contains('open')) closeBugModal();
+    });
+
+    async function captureScreenshot() {
+      try {
+        if (!window.html2canvas) {
+          $shotPreview.innerHTML = '<span style="color:var(--warn)">screenshot library still loading… try again in a sec</span>';
+          return;
+        }
+        const canvas = await window.html2canvas(document.body, {
+          backgroundColor: '#000',
+          scale: window.devicePixelRatio > 1 ? 1 : 1.5,
+          logging: false,
+          ignoreElements: (el) => el.classList && (el.classList.contains('modal-bg') || el.classList.contains('modal-content') || el.classList.contains('bug-trigger') || el.classList.contains('toast')),
+        });
+        lastScreenshot = canvas.toDataURL('image/png');
+        $shotPreview.innerHTML = `<img src="${lastScreenshot}" alt="screenshot" />`;
+      } catch (err) {
+        $shotPreview.innerHTML = `<span style="color:var(--bad)">screenshot failed: ${escapeHTML(String(err.message || err))}</span>`;
+      }
+    }
+
+    function buildReport() {
+      const desc = $bugDesc.value.trim() || '(no description)';
+      const email = $bugEmail.value.trim();
+      return [
+        '— Kankhowa Keyboard bug report —',
+        '',
+        'Description:',
+        desc,
+        '',
+        email ? `Reporter email: ${email}` : 'Reporter email: (not provided)',
+        '',
+        '— Context —',
+        `raw input:  ${raw || '(empty)'}`,
+        `Assamese:   ${$display.value || '(empty)'}`,
+        `URL:        ${location.href}`,
+        `User agent: ${navigator.userAgent}`,
+        `Viewport:   ${window.innerWidth}×${window.innerHeight}`,
+        `Time:       ${new Date().toISOString()}`,
+        '',
+        lastScreenshot
+          ? '(Screenshot was downloaded separately — please attach it.)'
+          : '(No screenshot captured.)',
+      ].join('\n');
+    }
+
+    $bugCopy.addEventListener('click', async () => {
+      const ok = await copyText(buildReport());
+      showToast(ok ? 'Report copied — paste into email/Slack' : 'Copy failed');
+    });
+
+    $bugDownloadShot.addEventListener('click', () => {
+      if (!lastScreenshot) { showToast('No screenshot to download'); return; }
+      const a = document.createElement('a');
+      a.href = lastScreenshot;
+      a.download = `kankhowa-bug-${Date.now()}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Screenshot downloaded');
+    });
+
+    $bugSendEmail.addEventListener('click', async () => {
+      // Copy report to clipboard, download screenshot, then open mailto.
+      const report = buildReport();
+      await copyText(report);
+      if (lastScreenshot) {
+        const a = document.createElement('a');
+        a.href = lastScreenshot;
+        a.download = `kankhowa-bug-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }
+      const subject = encodeURIComponent('Kankhowa Keyboard — bug report');
+      const body = encodeURIComponent(report + '\n\n(Report has been copied to your clipboard. Please attach the downloaded screenshot.)');
+      window.location.href = `mailto:deb@bombaylocale.com?subject=${subject}&body=${body}`;
+      setTimeout(closeBugModal, 400);
+    });
+
+    // ─── Helpers ─────────────────────────────────────────────────────────
+    function escapeHTML(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+        {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
+      ));
+    }
+
+    refreshKeys();
+    render();
+    setTimeout(() => $display.focus(), 50);
+  })();
+  </script>
+
+  <!-- html2canvas for bug-report screenshots -->
+  <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js" defer></script>
+</body>
+</html>
