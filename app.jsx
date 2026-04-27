@@ -1025,47 +1025,53 @@ function App() {
             onClick={(e) => {
               e.stopPropagation();
               setAllSelected(false);
-              // Only move caret when user clicked editor's empty area (not a char, caret, or composing span).
-              if (e.target === e.currentTarget && committed) setCaret(committed.length);
+              // Try to position caret where the user clicked using the browser's
+              // text-position API. Falls back to end-of-text. Indrayan/CoreText
+              // text shaping requires committed text to live in CONTIGUOUS spans
+              // (per-character spans break combining marks on iOS Safari), so we
+              // reconstruct the click → text-offset mapping here instead of relying
+              // on per-char span click handlers.
+              if (committed) {
+                const fn = document.caretPositionFromPoint || document.caretRangeFromPoint;
+                if (fn) {
+                  try {
+                    const r = fn.call(document, e.clientX, e.clientY);
+                    const node = r?.offsetNode || r?.startContainer;
+                    const offset = r?.offset ?? r?.startOffset;
+                    if (node && typeof offset === "number") {
+                      const editor = e.currentTarget;
+                      const before = editor.querySelector("[data-zone='before']");
+                      const after = editor.querySelector("[data-zone='after']");
+                      let target = caret;
+                      if (before && before.contains(node)) target = offset;
+                      else if (after && after.contains(node)) target = caret + offset;
+                      else target = committed.length;
+                      target = Math.max(0, Math.min(committed.length, target));
+                      setCaret(target);
+                    } else {
+                      setCaret(committed.length);
+                    }
+                  } catch { setCaret(committed.length); }
+                } else {
+                  setCaret(committed.length);
+                }
+              }
               focusEditor();
             }}
           >
             {!committed && !composing && (
               <span className="placeholder">নমস্কাৰ — ইয়াত লিখা আৰম্ভ কৰক…</span>
             )}
-            {[...committed].map((ch, i) => {
-              const nodes = [];
-              if (i === caret) {
-                if (composing) nodes.push(
-                  <span key="comp" className="composing" title={composing}>{composingAsm || composing}</span>
-                );
-                nodes.push(<span key="caret" className="caret" aria-hidden />);
-              }
-              nodes.push(
-                <span
-                  key={"c" + i}
-                  className="ch"
-                  onPointerDown={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const rect = e.currentTarget.getBoundingClientRect();
-                    const mid = rect.left + rect.width / 2;
-                    setCaret(e.clientX < mid ? i : i + 1);
-                    setAllSelected(false);
-                    focusEditor();
-                  }}
-                >{ch}</span>
-              );
-              return nodes;
-            })}
-            {caret >= committed.length && (
-              <>
-                {composing && (
-                  <span className="composing" title={composing}>{composingAsm || composing}</span>
-                )}
-                <span className="caret" aria-hidden />
-              </>
+            {/* Render committed text in TWO contiguous spans (before/after caret).
+                This preserves Unicode text shaping — matras combine with their
+                preceding consonant correctly on iOS Safari, which doesn't always
+                combine codepoints across element boundaries. */}
+            <span className="committed" data-zone="before">{committed.slice(0, caret)}</span>
+            {composing && (
+              <span className="composing" title={composing}>{composingAsm || composing}</span>
             )}
+            <span className="caret" aria-hidden />
+            <span className="committed" data-zone="after">{committed.slice(caret)}</span>
             {ghostCompletion && !composing && !allSelected && caret === committed.length && (
               <span className="ghost">{ghostCompletion}<span className="ghost-hint">Tab ↵</span></span>
             )}

@@ -647,6 +647,8 @@ footer.kbdock {
   scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
   border-bottom: 1px dashed color-mix(in srgb, var(--rule) 80%, transparent);
   -webkit-overflow-scrolling: touch;
+  /* Constrain touch behavior so child taps fire as taps, not scroll-starts */
+  touch-action: pan-x;
 }
 .matra-strip::-webkit-scrollbar { height: 4px; }
 .matra-strip::-webkit-scrollbar-thumb {
@@ -671,6 +673,9 @@ footer.kbdock {
   transition: transform 80ms ease, background 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  /* Force fast tap handling on iOS Safari — don't let the parent's
+     horizontal-scroll affordance intercept tile taps. */
+  touch-action: manipulation;
 }
 .matra-strip .ms-tile:hover {
   background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface));
