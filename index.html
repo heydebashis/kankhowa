@@ -99,10 +99,17 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
      When the (unwanted) OS keyboard pops up, --vvh shrinks and our
      virtual keyboard dock follows, never sliding off-screen. */
   height: var(--vvh, 100dvh);
+  width: 100vw;
+  max-width: 100vw;
   display: grid;
   grid-template-rows: auto 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
 }
+/* Every direct child must allow itself to shrink below its intrinsic
+   min-content width — without this, scroll-overflow children like the
+   matra strip force the entire app wider than the viewport. */
+.app > * { min-width: 0; max-width: 100%; }
 
 /* ── Header ─────────────────────────── */
 header.top {
@@ -632,6 +639,9 @@ footer.kbdock {
   align-items: stretch;
   padding: 6px 4px 8px;
   margin-bottom: 4px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent;
