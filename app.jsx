@@ -1271,8 +1271,11 @@ function App() {
 
 /* ── On-screen key components ──────────── */
 function OnScreenRow({ keys, flashKey, onKey, offset }) {
+  // Stagger only applies on tablets/desktop. On phones the screen is too
+  // narrow to spare the indent, and the unified mobile media query nukes it.
+  const style = offset ? { "--row-offset": `calc(var(--keyw) * ${offset})`, marginLeft: "var(--row-offset)" } : null;
   return (
-    <div className="kb-row" style={offset ? { marginLeft: `calc(var(--keyw) * ${offset})` } : null}>
+    <div className="kb-row" style={style}>
       {keys.map((k) => <OnScreenKey key={k} k={k} flashKey={flashKey} onKey={onKey} />)}
     </div>
   );
